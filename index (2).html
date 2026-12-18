@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>選單操作實驗</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#eef2f6;color:#172b43;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(700px,calc(100% - 24px));margin:18px auto;background:white;border:1px solid #d7e0ea;border-radius:18px;padding:clamp(16px,4vw,32px)}
+header{font-size:14px;font-weight:700;color:#45647f;letter-spacing:.08em}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.2;margin:.35em 0}
+ol{padding-left:1.5em} li+li{margin-top:.4em}
+button{font:inherit;cursor:pointer;border:0;border-radius:7px;background:#174a75;color:white;padding:.55em 1em;font-weight:700}
+button:focus-visible{outline:3px solid #267db7;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.hint{color:#435a72}.notice{padding:.65em .9em;background:#eaf2fa;border-radius:8px}
+.task{max-width:300px}.target{font-size:1.55rem;font-weight:700;line-height:1.2;margin:0 0 8px}
+#open{height:30px;padding:0 12px;text-align:left;width:100%;border-radius:5px;font-size:15px}
+#options{border:1px solid #bac9da;border-radius:5px;margin-top:3px;overflow:hidden}
+#options button{display:block;width:100%;height:26px;border-radius:0;background:#fff;color:#172b43;text-align:left;padding:0 12px;line-height:25px;font:15px/25px Arial,sans-serif}
+#options button+button{border-top:1px solid #e6edf4}
+#options button:hover{background:#daeafb}
+#feedback{color:#9b2619;min-height:1.65em;margin:2px 0 0}
+#counter{font-size:2.5rem;font-variant-numeric:tabular-nums;font-weight:750}
+body.testing main{margin:8px auto;padding:12px 18px}
+body.testing header{display:none}
+:root{color-scheme:dark;--accent:#FFD166;--muted:#acb8be;--edge:#2a3236}
+body{background:#050607;color:#f1f5f4}
+main{background:#0e1113;border-color:var(--edge)}
+body:not(.testing) main{width:min(950px,calc(100% - 32px));margin:clamp(18px,5vw,64px) auto;padding:clamp(20px,5vw,48px)}
+header,.target{color:var(--accent)}
+h1{margin:.4em 0 .25em}
+.hint{color:var(--muted)}
+button{background:var(--accent);color:#211807}
+button:focus-visible{outline-color:var(--accent)}
+.target{font-size:clamp(2rem,5vw,2.6rem);letter-spacing:.02em}
+#options{border-color:#414a50}
+#options button{background:#14191b;color:#f1f5f4}
+#options button+button{border-color:#2d363a}
+#options button:hover{background:#273338}
+#feedback{color:#ffab9d}
+.lead{max-width:42em;color:var(--muted);margin:0 0 24px}
+.guide{display:grid;grid-template-columns:1fr .95fr;gap:clamp(16px,4vw,36px);align-items:stretch}
+.steps{list-style:none;counter-reset:step;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:step;display:grid;grid-template-columns:2.1em 1fr;gap:9px;margin:0;padding:12px;border:1px solid var(--edge);border-radius:10px}
+.steps li::before{content:"0" counter(step);color:var(--accent);font:700 .9em/1.8 system-ui}
+.steps small{display:block;color:var(--muted);font-size:.9rem}
+.demo{background:#080b0c;border:1px solid var(--edge);border-radius:12px;padding:15px}
+.demo p{margin:0 0 6px}.demo .target{margin:0}
+.mock-open,.mock-row{padding:.2em .65em;border:1px solid var(--edge);border-radius:5px}
+.mock-open{background:#352b17;color:var(--accent);font-weight:700;margin-bottom:4px}
+.mock-row{font-family:Arial,sans-serif;margin:2px 0}
+.demo[data-step="2"] .mock-correct{background:#3e3118;border-color:var(--accent);color:var(--accent)}
+#demo-next{margin-top:8px;font-size:.9rem;background:#222c2e;color:#e9f5ef}
+.intro-footer{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.intro-footer p{margin:0}
+.study-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.8fr);gap:clamp(12px,4vw,38px);align-items:start;margin-top:12px}
+.study-grid .task{max-width:none}
+.target-panel{padding-top:4px;min-width:0}
+.target-panel .target{font-size:clamp(1.65rem,7vw,4.4rem);overflow-wrap:anywhere}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;min-height:115px}
+.demo-grid .target{font-size:clamp(1.4rem,3vw,2rem);overflow-wrap:anywhere}
+@media(max-width:650px){.guide{grid-template-columns:1fr}}
+</style>
+<main>
+<header>HUMAN–COMPUTER INTERACTION｜使用者研究</header>
+<section id="intro">
+<h1>選單操作實驗</h1>
+<p class="lead">比較兩種選單排列下，找出指定單字的速度與準確度。請使用電腦與滑鼠作答。</p>
+<div class="guide">
+<ol class="steps">
+<li><div><strong>看目標，開選單</strong><small>先讀目標單字；點開選單後才開始計時。</small></div></li>
+<li><div><strong>點選相同的單字</strong><small>盡快且準確地選取。點錯不停表，直到選對。</small></div></li>
+<li><div><strong>完成兩個階段</strong><small>每階段 30 題，不安排練習題。中間休息 10 秒，再點按鈕繼續。</small></div></li>
+</ol>
+<div class="demo" id="demo" data-step="0">
+<p class="hint">操作示意｜不計時、不記錄</p>
+<div class="demo-grid"><p class="target">camera</p><div>
+<div class="mock-open">開啟選單</div>
+<div id="demo-options" hidden><div class="mock-row">album</div><div class="mock-row mock-correct">camera</div><div class="mock-row">folder</div></div>
+</div></div>
+<p class="hint" id="demo-caption" aria-live="polite">先看目標單字。</p>
+<button id="demo-next" type="button">播放下一步</button>
+</div>
+</div>
+<div class="intro-footer"><p id="identity" class="hint"></p><button id="start">開始正式測驗</button></div>
+</section>
+<section id="study" hidden>
+<div id="progress" class="hint"></div>
+<div class="study-grid">
+<div class="target-panel"><div class="hint">請選擇</div><div id="target" class="target"></div></div>
+<div class="task">
+<button id="open" aria-expanded="false">開啟選單</button>
+<div id="options" hidden></div>
+<p id="feedback" role="status"></p>
+</div>
+</div>
+</section>
+<section id="rest" hidden>
+<h1>第一階段完成</h1><p>請稍微休息，倒數結束後再開始第二階段。</p>
+<div id="counter"></div>
+<button id="resume" hidden>開始第二階段</button>
+</section>
+<section id="done" hidden>
+<h1>測驗完成</h1><p id="doneStatus">已完成兩個階段。本次資料只存在這個頁面內，請先下載，再關閉頁面。</p>
+<button id="download">下載結果 CSV</button>
+<p class="hint">請將下載的 CSV 檔傳回研究者。</p>
+</section>
+</main>
+<script>
+"use strict";
+const words = ["agenda","budget","client","delivery","expense","factory","goods","hire","invoice","meeting","payment","receipt","shipment","travel","visitor"];
+const high = new Map([["payment",7],["shipment",6],["visitor",5]]);
+const layouts = {A:words, B:[...high.keys(),...words.filter(w=>!high.has(w))]};
+const $ = id=>document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const preview = !params.has("id") && !params.has("order");
+const id = preview ? "DEMO" : (params.get("id") || "").trim();
+const order = preview ? "AB" : (params.get("order") || "").toUpperCase();
+const valid = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(id) && /^(AB|BA)$/.test(order);
+const cols = ["participant_id","assigned_order","block","menu_version","trial_in_block","target_word","target_type","target_position","selection_time_ms","wrong_click_count","focus_interrupted"];
+const rows = [];
+let block=0, trial=0, sequence=[], started=null, wrong=0, interrupted=false, stage="intro";
+$("identity").textContent = !valid ? "連結缺少有效的參與者代號或測驗順序，請向研究者索取新連結。" :
+  preview ? "試跑模式：這份資料會標記為 DEMO，不應納入正式分析。" : "參與者代號："+id;
+$("start").disabled=!valid;
+let demoStep=0;
+$("demo-next").addEventListener("click",()=>{
+  demoStep=(demoStep+1)%3;
+  $("demo").dataset.step=String(demoStep);
+  $("demo-options").hidden=demoStep===0;
+  $("demo-caption").textContent=["先看目標單字。","按下「開啟選單」，正式測驗的計時會在此刻開始。","點選 camera。正式測驗會停止計時並進入下一題。"][demoStep];
+  $("demo-next").textContent=demoStep===2?"重新示範":"播放下一步";
+});
+function shuffle(source){
+  const list=[...source];
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+  return list;
+}
+const targets=words.flatMap(word=>Array(high.get(word)||1).fill(word));
+function show(screen){
+  stage=screen;
+  for(const s of ["intro","study","rest","done"]) $(s).hidden=s!==screen;
+  document.body.classList.toggle("testing",screen==="study");
+}
+function resetTrial(){
+  started=null;wrong=0;interrupted=false;
+  $("progress").textContent="第 "+(block+1)+" 階段／2 · 第 "+(trial+1)+" 題／"+sequence.length;
+  $("target").textContent=sequence[trial];
+  $("open").setAttribute("aria-expanded","false");
+  $("options").hidden=true;
+  $("feedback").textContent="";
+}
+function startBlock(){
+  trial=0;sequence=shuffle(targets);show("study");
+  const options=$("options");
+  options.replaceChildren();
+  for(const word of layouts[order[block]]){
+    const btn=document.createElement("button");btn.type="button";btn.textContent=word;
+    btn.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse" && e.button===0) selectWord(word);});
+    options.append(btn);
+  }
+  resetTrial();
+}
+function openMenu(e){
+  if(e.pointerType!=="mouse" || e.button!==0 || stage!=="study" || started!==null)return;
+  $("options").hidden=false;
+  $("open").setAttribute("aria-expanded","true");
+  started=performance.now();
+}
+function selectWord(word){
+  if(stage!=="study" || started===null)return;
+  const target=sequence[trial];
+  if(word!==target){wrong++;$("feedback").textContent="請再試一次。";return;}
+  const elapsed=Math.round(performance.now()-started);
+  rows.push([id,order,block+1,order[block],trial+1,target,high.has(target)?"high_frequency":"other",layouts[order[block]].indexOf(target)+1,elapsed,wrong,Number(interrupted)]);
+  if(++trial<sequence.length){resetTrial();return;}
+  started=null;
+  if(block===0) beginRest();
+  else show("done");
+}
+function beginRest(){
+  show("rest");
+  const end=performance.now()+10000;
+  function tick(){
+    const left=Math.max(0,end-performance.now());
+    $("counter").textContent=left>0?Math.ceil(left/1000)+" 秒":"休息結束";
+    $("resume").hidden=left>0;
+    if(left>0)setTimeout(tick, Math.min(100,left));
+  }
+  tick();
+}
+function markInterrupted(){if(stage==="study" && started!==null)interrupted=true;}
+window.addEventListener("blur",markInterrupted);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)markInterrupted();});
+window.addEventListener("beforeunload",e=>{if(stage!=="intro" && (stage!=="done" || !downloaded)){e.preventDefault();e.returnValue="";}});
+let downloaded=false;
+$("start").addEventListener("click",()=>{if(valid && stage==="intro")startBlock();});
+$("open").addEventListener("pointerdown",openMenu);
+$("resume").addEventListener("click",()=>{if(stage==="rest" && !$("resume").hidden){block=1;startBlock();}});
+$("download").addEventListener("click",()=>{
+  if(stage!=="done" || rows.length!==60)return;
+  const csv=[cols,...rows].map(r=>r.join(",")).join("\r\n")+"\r\n";
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="menu-study_"+id+"_"+order+".csv";
+  document.body.append(a);a.click();a.remove();downloaded=true;
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("doneStatus").textContent="已送出下載指令。請確認檔案已下載，再關閉頁面。";
+});
+</script>
+</html>
